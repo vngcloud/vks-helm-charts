@@ -12,6 +12,8 @@ metadata:
   labels: {{- . | toYaml | trim | nindent 4 }}
   {{- end }}
 provisioner: bs.csi.vngcloud.vn
-{{ omit . "name" "annotations" "labels" "enabled" | toYaml | indent 0 }}
+{{- with omit . "name" "annotations" "labels" "enabled" }}
+{{ toYaml . }}
+{{- end }}
 {{- end }}
 {{- end }}
