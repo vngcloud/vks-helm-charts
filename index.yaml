@@ -1146,6 +1146,36 @@ entries:
       artifacthub.io/changes: |
         - kind: changed
           description: Bump to CoreDNS 1.13.1
+        - kind: fixed
+          description: Move multicluster CRDs back to templates/
+    apiVersion: v2
+    appVersion: 1.13.1
+    created: "2026-12-10T09:47:41.506178756Z"
+    description: CoreDNS is a DNS server that chains plugins and provides Kubernetes
+      DNS Services
+    digest: 9cc6f963bd0d6249981004140a4c7302e782bdf0dd2fc3810166849ca4bed3fb
+    home: https://coredns.io
+    icon: https://coredns.io/images/CoreDNS_Colour_Horizontal.png
+    keywords:
+    - coredns
+    - dns
+    - kubedns
+    maintainers:
+    - name: mrueg
+    - name: haad
+    - name: hagaibarel
+    - name: shubham-cmyk
+    name: coredns
+    sources:
+    - https://github.com/coredns/coredns
+    type: application
+    urls:
+    - https://github.com/vngcloud/vks-helm-charts/releases/download/coredns-1.45.0-vks.2/coredns-1.45.0-vks.2.tgz
+    version: 1.45.0-vks.2
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
+          description: Bump to CoreDNS 1.13.1
     apiVersion: v2
     appVersion: 1.13.1
     created: "2026-04-02T04:34:10.416028465Z"
@@ -3709,4 +3739,4 @@ entries:
     urls:
     - https://github.com/vngcloud/vks-helm-charts/releases/download/vngcloud-snapshot-controller-0.0.1/vngcloud-snapshot-controller-0.0.1.tgz
     version: 0.0.1
-generated: "2026-12-10T08:53:53.519494038Z"
+generated: "2026-12-10T09:47:41.506341437Z"
