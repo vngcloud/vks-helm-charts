@@ -1,6 +1,6 @@
 apiVersion: v2
 appVersion: 8.7.0
-version: 1.2.0
+version: 1.2.1
 name: vngcloud-snapshot-controller
 description: Snapshot controller for vKS clusters
 type: application

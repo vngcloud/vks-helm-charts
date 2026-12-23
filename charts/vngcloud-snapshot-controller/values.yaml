@@ -29,3 +29,8 @@ podDisruptionBudget:
 
 # Keep the snapshot when the addon is uninstalled
 keepSnapshotsOnUninstall: true
+
+snapshotCleanup:
+  image:
+    repository: vcr.vngcloud.vn/81-vks-public/kubectl
+    tag: 1.30.0-debian-12-r0
