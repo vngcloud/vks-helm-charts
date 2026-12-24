@@ -1,0 +1,114 @@
+{{- if include "vngcloud-snapshot-controller.deleteSnapshotsOnUninstall" . }}
+{{- $image := (.Values.snapshotCleanup | default dict).image | default dict }}
+{{- $repository := $image.repository | default "vcr.vngcloud.vn/81-vks-public/kubectl" }}
+{{- $tag := $image.tag | default "1.30.0-debian-12-r0" }}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: snapshot-controller-delete-snapshots
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vngcloud-snapshot-controller.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-weight: "-1"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: snapshot-controller-delete-snapshots
+  labels:
+    {{- include "vngcloud-snapshot-controller.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-weight: "-1"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+rules:
+  - apiGroups: ["apiextensions.k8s.io"]
+    resources: ["customresourcedefinitions"]
+    resourceNames: ["volumesnapshots.snapshot.storage.k8s.io", "volumesnapshotcontents.snapshot.storage.k8s.io"]
+    verbs: ["get"]
+  - apiGroups: ["snapshot.storage.k8s.io"]
+    resources: ["volumesnapshots", "volumesnapshotcontents"]
+    verbs: ["get", "list", "watch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: snapshot-controller-delete-snapshots
+  labels:
+    {{- include "vngcloud-snapshot-controller.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-weight: "-1"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+subjects:
+  - kind: ServiceAccount
+    name: snapshot-controller-delete-snapshots
+    namespace: {{ .Release.Namespace }}
+roleRef:
+  kind: ClusterRole
+  name: snapshot-controller-delete-snapshots
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: snapshot-controller-delete-snapshots
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vngcloud-snapshot-controller.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-delete
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 480
+  template:
+    spec:
+      serviceAccountName: snapshot-controller-delete-snapshots
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . }}
+      {{- end }}
+      nodeSelector:
+        {{- merge (deepCopy (.Values.nodeSelector | default dict)) (dict "kubernetes.io/arch" "amd64") | toYaml | nindent 8 }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: delete-snapshots
+          image: {{ printf "%s:%s" $repository ($tag | toString) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["/bin/sh", "-ec"]
+          args:
+            - |
+              for resource in volumesnapshots.snapshot.storage.k8s.io volumesnapshotcontents.snapshot.storage.k8s.io; do
+                crd=$(kubectl get customresourcedefinitions.apiextensions.k8s.io "$resource" --ignore-not-found --output=name)
+                if [ -z "$crd" ]; then
+                  echo "$resource is not installed, nothing to delete"
+                  continue
+                fi
+                echo "Deleting all $resource and waiting until they are gone"
+                kubectl delete "$resource" --all --all-namespaces
+              done
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+{{- end }}

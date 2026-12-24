@@ -42,3 +42,7 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{ toYaml .Values.customLabels }}
 {{- end }}
 {{- end -}}
+
+{{- define "vngcloud-snapshot-controller.deleteSnapshotsOnUninstall" -}}
+{{- if and (kindIs "bool" .Values.keepSnapshotsOnUninstall) (not .Values.keepSnapshotsOnUninstall) }}true{{ end }}
+{{- end -}}
