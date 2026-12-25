@@ -30,6 +30,8 @@ and pushed as OCI to vCR in two regions (HCM and HAN). No release-please, no CHA
   - `vngcloud-blockstorage-csi-driver` (CSI; most active chart, versions 1.x, appVersion = driver release),
     `vngcloud-snapshot-controller`, `vngcloud-controller-manager` + `vngcloud-ingress-controller` (released in lockstep,
     0.2.x), `vngcloud-cluster-autoscaler`, `vcontainer-storage-interface`, `etcd-manager`.
+  - `vngcloud-blockstorage-csi-driver-1.2` — the 1.2.x line of the CSI chart for Kubernetes < 1.34, same chart name;
+    `vngcloud-blockstorage-csi-driver` holds 2.x.
   - `vmonitor-metric-agent` — VKS chart that vendors `kube-state-metrics` as a local subchart (`file://charts/...`).
   - `calico` — VKS-authored chart around Calico manifests (own version line 1.1.x; appVersion = Calico v3.28.2).
 - Vendored upstream (copied with `helm pull --untar`, see README; keep diffs minimal, mostly image -> vCR and
