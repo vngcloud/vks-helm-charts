@@ -1,0 +1,25 @@
+{{- $fullname := include "vngcloud-blockstorage-csi-driver.fullname" . -}}
+{{$defaultArgs := dict
+  "NodeName" (printf "%s-node" $fullname)
+}}
+{{- include "node" (deepCopy $ | mustMerge $defaultArgs) -}}
+{{- range $name, $values := .Values.additionalDaemonSets }}
+{{$args := dict
+  "NodeName" (printf "%s-node-%s" $fullname $name)
+  "Values" (dict
+    "node" (deepCopy $.Values.node | mustMerge $values)
+  )
+}}
+{{- include "node" (deepCopy $ | mustMerge $args) -}}
+{{- end }}
+{{- if .Values.a1CompatibilityDaemonSet }}
+{{$args := dict
+  "NodeName" (printf "%s-node" $fullname)
+  "Values" (dict
+    "image" (dict
+      "tag" (printf "%s" (default (printf "v%s" .Chart.AppVersion) (.Values.image.tag | toString)))
+    )
+  )
+}}
+{{- include "node" (deepCopy $ | mustMerge $args) -}}
+{{- end }}
