@@ -193,7 +193,7 @@ sidecars:
     image:
       pullPolicy: IfNotPresent
       repository: vcr.vngcloud.vn/81-vks-public/vngcloud-csi-volume-modifier
-      tag: "v1.0.0"
+      tag: "v1.0.3"
     leaderElection:
       enabled: true
       # Optional values to tune lease behavior.
@@ -207,6 +207,9 @@ sidecars:
     additionalArgs: []
     resources:
       limits:
+        # CSI-INV-09: the sidecar's worker loop can spin a core when its
+        # queue shuts down; the CPU limit caps that.
+        cpu: 200m
         memory: 256Mi
       requests:
         cpu: 10m
@@ -234,8 +237,11 @@ vngcloudAccessSecret:
   vksClusterId: "cluster_id"                              # PUT YOUR ClusterID here
 
 controller:
+  # The volume-modifier sidecar changes the volume type from the PVC annotation
+  # bs.csi.vngcloud.vn/volume-type. Since Kubernetes 1.34 a VolumeAttributesClass does the same through
+  # csi-resizer and the driver alone (see README), so the sidecar is off by default.
   volumeModificationFeature:
-    enabled: true
+    enabled: false
   # Additional parameters provided by vngcloud-blockstorage-csi-driver controller.
   additionalArgs: []
   loggingFormat: text
